@@ -1,21 +1,55 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8">
+
+<head>
+  <meta charset="utf-8">
+  <header>
     <title>Panel de actividadess</title>
-    <!-- Conecta el archivo CSS -->
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <h1>Mi panel de actividadess</h1>
-    <h2>Tareas de hoy</h2>
+  </header>
+  <!-- Conecta el archivo CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <h1>Mi panel de actividadess</h1>
+  <h2>Tareas de hoy</h2>
   <p>Esto es un párrafo.</p>
-<!--Redirige al usuario a otra página mediante un enlace.-->
+  <!--Redirige al usuario a otra página mediante un enlace.-->
   <a href="pagina.html">Inicio</a>
-  <ul>
-  <li>aprender html</li>
-  <li>aprender css</li>
-  <li>aprender java script</li>
-</ul>
-  </body>
+  <main>
+    <section>
+      <ul>
+        <li>aprender html</li>
+        <li>aprender css</li>
+        <li>aprender java script</li>
+      </ul>
+    </section>
+    <section>
+      <h2> Nueva tarea</h2>
+      <form>
+        <label for="titulo">titulo de la tarea</label>
+        <input type="text" id="titulo" required maxlength="80">
+
+
+
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion"></textarea>
+
+        <label for="prioridad">Prioridad</label>
+        <select id="prioridad">
+          <option>baja</option>
+          <option>media</option>
+          <option>alta</option>
+        </select>
+
+        <button>Crear tarea</button>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <p>Hecho con HTML por Alexander Ortiz</p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+
 </html>

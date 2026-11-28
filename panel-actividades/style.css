@@ -1,0 +1,30 @@
+
+h1, h2 {
+  color: navy;
+}
+/*2 reglas igaules cual cambia?
+La que tenga el selector más específico; a igual especificidad, la última escrita.*/
+h1, h2 {
+  color: rgb(48, 189, 29);
+}
+
+
+body {
+  font-family: system-ui, sans-serif;
+  color: #172033;
+}
+* {
+  box-sizing: border-box;
+}
+#cabecera {
+  color: navy;
+}
+h1 {
+  color: gray;
+}
+.tarjeta-actividad {
+  padding: 1rem;
+  border: 1px solid #000000;
+  margin-bottom: .8rem;
+  background-color: aquamarine;
+}

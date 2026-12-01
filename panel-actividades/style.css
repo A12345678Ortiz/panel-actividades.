@@ -90,7 +90,6 @@ button {
 button:hover {
   background-color: #ac1623;
 }
-
 /* Cuando selecciono el boton */
 button:focus-visible {
   outline: 2px solid blue;

@@ -19,6 +19,9 @@ body {
   margin: 0;
   padding: 1rem;
 }
+.hecha {
+  text-decoration: line-through;
+}
 
 /* Encabezado */
 header {

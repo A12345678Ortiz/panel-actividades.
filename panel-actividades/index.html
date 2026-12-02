@@ -1,57 +1,71 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
-  <meta charset="utf-8">
-  <header>
-    <title>Panel de actividadess</title>
-  </header>
-  <!-- Conecta el archivo CSS -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de actividades</title>
+
+  <!-- Conectar el archivo CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-  <div class="tarjeta-actividad">
-  <h1>Mi panel de actividadess</h1>
-  <ul id="lista-tareas"></ul>
-  <h2>Tareas de hoy</h2>
-  <p>Esto es un párrafo.</p> </div>
-  <!--Redirige al usuario a otra página mediante un enlace.-->
-  <a href="pagina.html">Inicio</a>
+
+  <header>
+    <h1>Mi panel de actividades</h1>
+    <p>Organiza tus tareas de hoy</p>
+  </header>
+
   <main>
-    <section>
-      <ul>
-        <li>aprender html</li>
-        <li>aprender css</li>
-        <li>aprender java script</li>
-      </ul>
+
+    <section class="tarjeta-actividad">
+      <h2>Tareas de hoy</h2>
+
+      <!-- Aquí JavaScript mostrará las tareas -->
+      <ul id="lista-tareas"></ul>
     </section>
-    <section>
-      <h2> Nueva tarea</h2>
-      <form>
-        <label for="titulo">titulo de la tarea</label>
-        <input type="text" id="titulo" required maxlength="80">
 
+    <section class="tarjeta-actividad">
+      <h2>Nueva tarea</h2>
 
+      <form id="form-tarea">
+
+        <label for="titulo">Título de la tarea</label>
+        <input
+          type="text"
+          id="titulo"
+          required
+          maxlength="80"
+        >
 
         <label for="descripcion">Descripción</label>
         <textarea id="descripcion"></textarea>
 
         <label for="prioridad">Prioridad</label>
         <select id="prioridad">
-          <option>baja</option>
-          <option>media</option>
-          <option>alta</option>
+          <option value="baja">Baja</option>
+          <option value="media">Media</option>
+          <option value="alta">Alta</option>
         </select>
 
-        <button>Crear tarea</button>
+        <!-- Aquí aparecerán los mensajes -->
+        <p id="aviso"></p>
+
+        <button type="submit">Crear tarea</button>
+
       </form>
     </section>
+
   </main>
+
   <footer>
     <p>Hecho con HTML por Alexander Ortiz</p>
   </footer>
-  <script src="script.js"></script>
-</body>
 
+  <!-- Conectar el archivo JavaScript -->
+  <script src="js/app.js"></script>
+
+</body>
 </html>

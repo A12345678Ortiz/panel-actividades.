@@ -38,7 +38,7 @@ function crearTarea(titulo, prioridad) {
   tareas.push({
     titulo: titulo,
     prioridad: prioridad,
-    estado: "pendiente"
+    estado: "Pendiente"
   });
 
   renderTareas();

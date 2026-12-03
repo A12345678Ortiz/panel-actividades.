@@ -144,4 +144,4 @@ lista.addEventListener("click", (e) => {
 /* Cargar las tareas al iniciar */
 cargarTareas();
 
-
+/*2/12/2026 hice mi panel de actividades apllicando conocimiento del curso de desarrollo web en el ITLA con el Maestro LUIS FORTUNA*/

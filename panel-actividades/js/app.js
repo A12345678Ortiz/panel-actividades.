@@ -4,10 +4,22 @@ console.log("holaa pagina web");
 console.log(2 + 3);
 
 /* La lista de tareas */
-const tareas = [
-  { titulo: "aprender html", prioridad: "alta", estado: "pendiente" },
-  { titulo: "aprender css", prioridad: "baja", estado: "completada" },
-];
+let tareas = [];
+
+async function cargarTareas() {
+  try {
+   /* const respuesta = await fetch("datos/actividades.json");*/
+    const respuesta = await fetch("/datos/actividades.json");
+    if (!respuesta.ok) {
+      throw new Error("No se pudo cargar");
+    }
+    tareas = await respuesta.json();
+    renderTareas();
+  } catch (error) {
+    aviso.textContent = "No se pudieron cargar las tareas. Intenta recargar.";
+  }
+}
+
 
 /* Seleccionar la lista del HTML */
 const lista = document.querySelector("#lista-tareas");
@@ -129,7 +141,7 @@ lista.addEventListener("click", (e) => {
   }
 });
 
-/* Mostrar las tareas al cargar la página */
-renderTareas();
+/* Cargar las tareas al iniciar */
+cargarTareas();
 
 

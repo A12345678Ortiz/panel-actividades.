@@ -1,0 +1,4 @@
+[
+  { "titulo": "leer un libro de programacion", "prioridad": "alta", "estado": "pendiente" },
+  { "titulo": "Preparar el informe", "prioridad": "media", "estado": "pendiente" }
+]

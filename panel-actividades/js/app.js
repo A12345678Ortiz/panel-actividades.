@@ -2,12 +2,17 @@
 console.log("holaa pagina web");
 console.log(2 + 3);
 
-/* La lista de tareas */
-let tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+/* Lista de tareas */
+let tareas = [];
 
-/* Guardar las tareas en el navegador */
-function guardarTareas() {
-  localStorage.setItem("tareas", JSON.stringify(tareas));
+/* Cargar las tareas desde SQLite */
+async function cargarTareas() {
+
+  const respuesta = await fetch("/api/actividades");
+
+  tareas = await respuesta.json();
+
+  renderTareas();
 }
 
 /* Seleccionar la lista del HTML */
@@ -19,21 +24,29 @@ function esTituloValido(titulo) {
 }
 
 /* Crear una tarea */
+async function crearTarea(titulo, prioridad, fecha) {
 
-function crearTarea(titulo, prioridad, fecha) {
   if (!esTituloValido(titulo)) {
     return false;
   }
 
-  tareas.push({
-    titulo: titulo,
-    prioridad: prioridad,
-    fecha: fecha,
-    estado: "Pendiente"
+  const respuesta = await fetch("/api/actividades", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      titulo: titulo,
+      prioridad: prioridad,
+      fecha: fecha
+    })
   });
 
-  guardarTareas();
-  renderTareas();
+  if (!respuesta.ok) {
+    return false;
+  }
+
+  await cargarTareas();
 
   return true;
 }
@@ -147,7 +160,7 @@ const aviso = document.querySelector("#aviso");
 /* Detectar cuando se envía el formulario */
 if (formulario) {
 
-  formulario.addEventListener("submit", (e) => {
+  formulario.addEventListener("submit", async (e) => {
 
     e.preventDefault();
 
@@ -160,7 +173,16 @@ if (formulario) {
       return;
     }
 
-    crearTarea(titulo, campoPrioridad.value, campoFecha.value);
+    const guardada = await crearTarea(
+  titulo,
+  campoPrioridad.value,
+  campoFecha.value
+);
+
+if (!guardada) {
+  aviso.textContent = "No se pudo guardar la tarea.";
+  return;
+}
 
     campoTitulo.value = "";
     campoFecha.value = "";

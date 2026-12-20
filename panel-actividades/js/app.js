@@ -5,86 +5,102 @@ console.log(2 + 3);
 /* Lista de tareas */
 let tareas = [];
 
-/* Cargar las tareas desde SQLite */
-async function cargarTareas() {
-
-  const respuesta = await fetch("/api/actividades");
-
-  tareas = await respuesta.json();
-
-  renderTareas();
-}
-
-/* Seleccionar la lista del HTML */
+/* Seleccionar los elementos del HTML */
 const lista = document.querySelector("#lista-tareas");
+const formulario = document.querySelector("#form-tarea");
+const campoTitulo = document.querySelector("#titulo");
+const campoFecha = document.querySelector("#fecha");
+const campoPrioridad = document.querySelector("#prioridad");
+const aviso = document.querySelector("#aviso");
 
 /* Comprobar si el título es válido */
 function esTituloValido(titulo) {
   return titulo.length >= 3 && titulo.length <= 80;
 }
 
+/* Cargar las tareas desde SQLite */
+async function cargarTareas() {
+  try {
+    const respuesta = await fetch("/api/actividades");
+
+    if (!respuesta.ok) {
+      throw new Error("No se pudieron cargar las tareas.");
+    }
+
+    const datos = await respuesta.json();
+
+    tareas = datos.map(tarea => ({
+      ...tarea,
+      estado: tarea.estado.toLowerCase() === "completada"
+        ? "Completada"
+        : "Pendiente"
+    }));
+
+    renderTareas();
+
+  } catch (error) {
+    console.error(error);
+    if (aviso) {
+      aviso.textContent = "Error al cargar las tareas.";
+    }
+  }
+}
+
 /* Crear una tarea */
 async function crearTarea(titulo, prioridad, fecha) {
-
   if (!esTituloValido(titulo)) {
     return false;
   }
 
-  const respuesta = await fetch("/api/actividades", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      titulo: titulo,
-      prioridad: prioridad,
-      fecha: fecha
-    })
-  });
+  try {
+    const respuesta = await fetch("/api/actividades", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        titulo: titulo,
+        prioridad: prioridad,
+        fecha: fecha
+      })
+    });
 
-  if (!respuesta.ok) {
+    if (!respuesta.ok) {
+      return false;
+    }
+
+    await cargarTareas();
+    return true;
+
+  } catch (error) {
+    console.error(error);
     return false;
   }
-
-  await cargarTareas();
-
-  return true;
 }
 
 /* Contar las tareas pendientes */
 function contarPendientes() {
   return tareas.filter(t => t.estado === "Pendiente").length;
 }
-/*contar tareas completadas*/
+
 /* Contar las tareas completadas */
 function contarCompletadas() {
   return tareas.filter(t => t.estado === "Completada").length;
 }
 
-/* Actualizar el contador */
+/* Actualizar los contadores */
 function actualizarContador() {
-
   const total = document.querySelector("#total-tareas");
   const pendientes = document.querySelector("#pendientes-tareas");
   const completadas = document.querySelector("#completadas-tareas");
 
-  if (total) {
-    total.textContent = tareas.length;
-    pendientes.textContent = contarPendientes();
-    completadas.textContent = contarCompletadas();
-  }
-}
-
-/* Mostrar las tareas */
-function listar() {
-  for (const t of tareas) {
-    console.log(`${t.titulo} (${t.prioridad}) - ${t.estado}`);
-  }
+  if (total) total.textContent = tareas.length;
+  if (pendientes) pendientes.textContent = contarPendientes();
+  if (completadas) completadas.textContent = contarCompletadas();
 }
 
 /* Mostrar las tareas en la página */
 function renderTareas() {
-
   if (!lista) return;
 
   lista.innerHTML = "";
@@ -95,20 +111,16 @@ function renderTareas() {
     return;
   }
 
-  for (let i = 0; i < tareas.length; i++) {
-
-    const tarea = tareas[i];
-
+  for (const tarea of tareas) {
     const li = document.createElement("li");
     li.classList.add("tarea");
-    li.dataset.indice = i;
+    li.dataset.id = tarea.id;
 
     const titulo = document.createElement("h3");
     titulo.textContent = tarea.titulo;
 
     const prioridad = document.createElement("p");
     prioridad.textContent = "Prioridad: " + tarea.prioridad;
-
     prioridad.classList.add("prioridad");
 
     if (tarea.prioridad === "alta") {
@@ -118,6 +130,7 @@ function renderTareas() {
     } else {
       prioridad.classList.add("prioridad-baja");
     }
+
     const fecha = document.createElement("p");
     const fechaTexto = tarea.fecha
       ? tarea.fecha.split("-").reverse().join("/")
@@ -135,7 +148,8 @@ function renderTareas() {
 
     /* Botón completar */
     const completar = document.createElement("button");
-    completar.textContent = tarea.estado === "Completada" ? "Desmarcar" : "Completar";
+    completar.textContent =
+      tarea.estado === "Completada" ? "Desmarcar" : "Completar";
     completar.classList.add("completar");
     completar.type = "button";
 
@@ -150,18 +164,9 @@ function renderTareas() {
   }
 }
 
-/* Seleccionar los elementos del formulario */
-const formulario = document.querySelector("#form-tarea");
-const campoTitulo = document.querySelector("#titulo");
-const campoFecha = document.querySelector("#fecha");
-const campoPrioridad = document.querySelector("#prioridad");
-const aviso = document.querySelector("#aviso");
-
-/* Detectar cuando se envía el formulario */
+/* Agregar tareas desde el formulario */
 if (formulario) {
-
   formulario.addEventListener("submit", async (e) => {
-
     e.preventDefault();
 
     aviso.textContent = "";
@@ -174,63 +179,85 @@ if (formulario) {
     }
 
     const guardada = await crearTarea(
-  titulo,
-  campoPrioridad.value,
-  campoFecha.value
-);
+      titulo,
+      campoPrioridad.value,
+      campoFecha.value
+    );
 
-if (!guardada) {
-  aviso.textContent = "No se pudo guardar la tarea.";
-  return;
-}
+    if (!guardada) {
+      aviso.textContent = "No se pudo guardar la tarea.";
+      return;
+    }
 
     campoTitulo.value = "";
     campoFecha.value = "";
 
     aviso.textContent = "¡Tarea agregada correctamente!";
-
   });
-
 }
 
-/* Completar y borrar tareas */
+/* Completar, desmarcar y borrar tareas */
 if (lista) {
-
-  lista.addEventListener("click", (e) => {
-
-    const li = e.target.closest("li");
+  lista.addEventListener("click", async (e) => {
+    const li = e.target.closest("li.tarea");
 
     if (!li) return;
 
-    const indice = Number(li.dataset.indice);
+    const id = Number(li.dataset.id);
+    const tarea = tareas.find(t => Number(t.id) === id);
 
+    if (!tarea) return;
+
+    /* Completar o desmarcar */
     if (e.target.classList.contains("completar")) {
+      const nuevoEstado =
+        tarea.estado === "Pendiente" ? "completada" : "pendiente";
 
-      if (tareas[indice].estado === "Pendiente") {
-        tareas[indice].estado = "Completada";
-      } else {
-        tareas[indice].estado = "Pendiente";
+      try {
+        const respuesta = await fetch(`/api/actividades/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            estado: nuevoEstado
+          })
+        });
+
+        if (!respuesta.ok) {
+          throw new Error("No se pudo actualizar la tarea.");
+        }
+
+        await cargarTareas();
+
+      } catch (error) {
+        console.error(error);
+        aviso.textContent = "Error al actualizar la tarea.";
       }
-
-      guardarTareas();
-      renderTareas();
-
     }
 
+    /* Borrar */
     if (e.target.classList.contains("borrar")) {
+      try {
+        const respuesta = await fetch(`/api/actividades/${id}`, {
+          method: "DELETE"
+        });
 
-      tareas.splice(indice, 1);
+        if (!respuesta.ok) {
+          throw new Error("No se pudo eliminar la tarea.");
+        }
 
-      guardarTareas();
-      renderTareas();
+        await cargarTareas();
 
+      } catch (error) {
+        console.error(error);
+        aviso.textContent = "Error al borrar la tarea.";
+      }
     }
-
   });
-
 }
 
 /* Cargar las tareas al iniciar */
-renderTareas();
+cargarTareas();
 
-/*2/12/2026 hice mi panel de actividades apllicando conocimiento del curso de desarrollo web en el ITLA con el Maestro LUIS FORTUNA*/
+/* 20/12/2026: Panel de actividades */

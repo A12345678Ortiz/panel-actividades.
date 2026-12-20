@@ -7,9 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel de actividades</title>
 
-  <!-- Conectar el archivo CSS -->
   <link rel="stylesheet" href="style.css">
-  
 </head>
 
 <body>
@@ -19,30 +17,26 @@
     <p>Organiza tus tareas de hoy</p>
   </header>
 
+  <nav>
+    <button onclick="window.location.href='trabajos.html'">
+      Verificar listas
+    </button>
+  </nav>
+
   <main>
 
     <section class="tarjeta-actividad">
-      <h2>Tareas de hoy</h2>
 
-      <!-- Aquí JavaScript mostrará las tareas -->
-      <ul id="lista-tareas"></ul>
-    </section>
-
-    <section class="tarjeta-actividad">
       <h2>Nueva tarea</h2>
+      <p class="texto-formulario">Completa los siguientes campos para agregar una actividad.</p>
 
       <form id="form-tarea">
 
         <label for="titulo">Título de la tarea</label>
-        <input
-          type="text"
-          id="titulo"
-          required
-          maxlength="80"
-        >
+        <input type="text" id="titulo" placeholder="Ej. Aprender HTML" required maxlength="80">
 
         <label for="descripcion">Descripción</label>
-        <textarea id="descripcion"></textarea>
+        <textarea id="descripcion" placeholder="Escribe una descripción..."></textarea>
 
         <label for="prioridad">Prioridad</label>
         <select id="prioridad">
@@ -51,12 +45,15 @@
           <option value="alta">Alta</option>
         </select>
 
-        <!-- Aquí aparecerán los mensajes -->
+        <label for="fecha">Fecha de entrega</label>
+        <input type="date" id="fecha" required>
+
         <p id="aviso"></p>
 
-        <button type="submit">Crear tarea</button>
+        <button type="submit">+ Crear tarea</button>
 
       </form>
+
     </section>
 
   </main>
@@ -65,7 +62,6 @@
     <p>Hecho con HTML por Alexander Ortiz</p>
   </footer>
 
-  <!-- Conectar el archivo JavaScript -->
   <script src="js/app.js"></script>
 
 </body>

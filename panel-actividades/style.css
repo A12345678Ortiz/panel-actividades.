@@ -19,9 +19,6 @@ body {
   margin: 0;
   padding: 1rem;
 }
-.hecha {
-  text-decoration: line-through;
-}
 
 /* Encabezado */
 header {
@@ -36,18 +33,10 @@ header h1 {
   color: white;
 }
 
-/* Titulos */
-h1, h2 {
+/* Títulos */
+h1,
+h2 {
   color: var(--color-principal);
-}
-
-/* Lista de tareas */
-ul {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 0;
-  list-style: none;
 }
 
 /* Tarjetas de las actividades */
@@ -55,6 +44,70 @@ ul {
   padding: 15px;
   border: 1px solid var(--color-borde);
   background-color: white;
+  border-radius: 8px;
+}
+
+/* Lista de tareas */
+ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tarjetas individuales de las tareas */
+.tarea {
+  display: block;
+  padding: 15px;
+  margin-bottom: 5px;
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+}
+
+/* Título de cada tarea */
+.tarea h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: var(--color-principal);
+}
+
+/* Información de las tareas */
+.tarea p {
+  margin: 8px 0;
+}
+
+/* Colores según la prioridad */
+.prioridad {
+  font-weight: bold;
+}
+
+.prioridad-alta {
+  color: #d62828;
+}
+
+.prioridad-media {
+  color: #e68a00;
+}
+
+.prioridad-baja {
+  color: #219404;
+}
+
+/* Estado de las tareas */
+.estado {
+  font-weight: bold;
+  color: var(--color-principal);
+}
+
+/* Tareas completadas */
+.hecha .estado {
+  color: #219404;
+}
+
+.hecha h3 {
+  text-decoration: line-through;
 }
 
 /* Formulario */
@@ -69,43 +122,69 @@ label {
   margin-bottom: 5px;
 }
 
-input, textarea {
+input,
+textarea,
+select {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--color-borde);
   font-family: inherit;
 }
 
-/* Boton */
+/* Botones */
 button {
   background-color: var(--color-principal);
   color: white;
   padding: 10px;
   border: none;
+  border-radius: 4px;
   cursor: pointer;
   transition: background-color 0.2s;
-}
-.completar {
   margin-right: 8px;
 }
-.tarea {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 5px;
-  padding: 8px;
-}
-/* Cuando paso el mouse por el boton */
-button:hover {
+
+/* Botón borrar */
+.borrar {
   background-color: #ac1623;
 }
-/* Cuando selecciono el boton */
+
+/* Cuando paso el mouse por el botón */
+button:hover {
+  opacity: 0.85;
+}
+
+/* Cuando selecciono el botón */
 button:focus-visible {
   outline: 2px solid blue;
 }
 
-/* Pie de pagina */
+/* Resumen de tareas */
+.resumen-tareas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.resumen-tareas div {
+  background-color: #f1f8ef;
+  padding: 12px;
+  text-align: center;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+}
+
+.resumen-tareas h3 {
+  color: var(--color-principal);
+  font-size: 25px;
+  margin: 5px;
+}
+
+.resumen-tareas p {
+  margin: 5px;
+}
+
+/* Pie de página */
 footer {
   text-align: center;
   padding: 15px;
@@ -113,9 +192,122 @@ footer {
   color: #555555;
 }
 
-/* Para pantallas mas grandes */
+/* Para pantallas más grandes */
 @media (min-width: 600px) {
   body {
     padding: 2rem;
   }
+
+  ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Diseño del formulario principal */
+.tarjeta-actividad {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 30px;
+  border: none;
+  border-radius: 12px;
+  background-color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+.tarjeta-actividad {
+  width: 100%;
+  max-width: none;
+  margin: 30px 0;
+  padding: 30px;
+  border: none;
+  border-radius: 12px;
+  background-color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.texto-formulario {
+  color: #666666;
+  margin-bottom: 25px;
+}
+
+/* Organización del formulario */
+#form-tarea {
+  display: grid;
+  gap: 12px;
+  max-width: 100%;
+}
+
+#form-tarea label {
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+#form-tarea input,
+#form-tarea textarea,
+#form-tarea select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  font-size: 15px;
+  background-color: #ffffff;
+}
+
+#form-tarea textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* Efecto al seleccionar los campos */
+#form-tarea input:focus,
+#form-tarea textarea:focus,
+#form-tarea select:focus {
+  outline: none;
+  border-color: var(--color-principal);
+  box-shadow: 0 0 4px rgba(33, 148, 4, 0.25);
+}
+
+/* Botón principal */
+#form-tarea button {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Mensaje del formulario */
+#aviso {
+  color: var(--color-principal);
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Navegación */
+nav {
+  text-align: left;
+}
+
+nav button {
+  border-radius: 6px;
+  padding: 12px 20px;
+}
+
+/* Ajuste para celulares */
+@media (max-width: 600px) {
+  .tarjeta-actividad {
+    padding: 20px;
+    margin: 20px auto;
+  }
+}
+/* Colores de las opciones de prioridad */
+#prioridad option[value="alta"] {
+  color: #d62828;
+}
+
+#prioridad option[value="media"] {
+  color: #e68a00;
+}
+
+#prioridad option[value="baja"] {
+  color: #219404;
 }

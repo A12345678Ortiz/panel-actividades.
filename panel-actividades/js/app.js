@@ -9,6 +9,7 @@ let tareas = [];
 const lista = document.querySelector("#lista-tareas");
 const formulario = document.querySelector("#form-tarea");
 const campoTitulo = document.querySelector("#titulo");
+const campoDescripcion = document.querySelector("#descripcion");
 const campoFecha = document.querySelector("#fecha");
 const campoPrioridad = document.querySelector("#prioridad");
 const aviso = document.querySelector("#aviso");
@@ -40,33 +41,34 @@ async function cargarTareas() {
 
   } catch (error) {
     console.error(error);
-    if (aviso) {
-      aviso.textContent = "Error al cargar las tareas.";
-    }
+    if (aviso) aviso.textContent = "Error al cargar las tareas.";
   }
 }
 
+/* Crear u
 /* Crear una tarea */
-async function crearTarea(titulo, prioridad, fecha) {
-  if (!esTituloValido(titulo)) {
-    return false;
-  }
+async function crearTarea(titulo, descripcion, prioridad, fecha) {
+  if (!esTituloValido(titulo)) return false;
 
   try {
+
+
     const respuesta = await fetch("/api/actividades", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        titulo: titulo,
-        prioridad: prioridad,
-        fecha: fecha
+        titulo,
+        descripcion,
+        prioridad,
+        fecha
       })
     });
 
     if (!respuesta.ok) {
-      return false;
+      const error = await respuesta.json();
+      throw new Error(error.error || "No se pudo guardar la tarea.");
     }
 
     await cargarTareas();
@@ -74,6 +76,7 @@ async function crearTarea(titulo, prioridad, fecha) {
 
   } catch (error) {
     console.error(error);
+    aviso.textContent = error.message;
     return false;
   }
 }
@@ -119,6 +122,8 @@ function renderTareas() {
     const titulo = document.createElement("h3");
     titulo.textContent = tarea.titulo;
 
+    const descripcion = document.createElement("p");
+    descripcion.textContent = "Descripción: " + (tarea.descripcion || "Sin descripción");
     const prioridad = document.createElement("p");
     prioridad.textContent = "Prioridad: " + tarea.prioridad;
     prioridad.classList.add("prioridad");
@@ -146,20 +151,18 @@ function renderTareas() {
       li.classList.add("hecha");
     }
 
-    /* Botón completar */
     const completar = document.createElement("button");
     completar.textContent =
       tarea.estado === "Completada" ? "Desmarcar" : "Completar";
     completar.classList.add("completar");
     completar.type = "button";
 
-    /* Botón borrar */
     const borrar = document.createElement("button");
     borrar.textContent = "Borrar";
     borrar.classList.add("borrar");
     borrar.type = "button";
 
-    li.append(titulo, prioridad, fecha, estado, completar, borrar);
+    li.append(titulo, descripcion, prioridad, fecha, estado, completar, borrar);
     lista.append(li);
   }
 }
@@ -180,17 +183,16 @@ if (formulario) {
 
     const guardada = await crearTarea(
       titulo,
+      campoDescripcion.value.trim(),
       campoPrioridad.value,
       campoFecha.value
     );
 
-    if (!guardada) {
-      aviso.textContent = "No se pudo guardar la tarea.";
-      return;
-    }
+    if (!guardada) return;
 
     campoTitulo.value = "";
     campoFecha.value = "";
+    campoDescripcion.value = "";
 
     aviso.textContent = "¡Tarea agregada correctamente!";
   });
@@ -200,15 +202,12 @@ if (formulario) {
 if (lista) {
   lista.addEventListener("click", async (e) => {
     const li = e.target.closest("li.tarea");
-
     if (!li) return;
 
     const id = Number(li.dataset.id);
     const tarea = tareas.find(t => Number(t.id) === id);
-
     if (!tarea) return;
 
-    /* Completar o desmarcar */
     if (e.target.classList.contains("completar")) {
       const nuevoEstado =
         tarea.estado === "Pendiente" ? "completada" : "pendiente";
@@ -219,14 +218,10 @@ if (lista) {
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({
-            estado: nuevoEstado
-          })
+          body: JSON.stringify({ estado: nuevoEstado })
         });
 
-        if (!respuesta.ok) {
-          throw new Error("No se pudo actualizar la tarea.");
-        }
+        if (!respuesta.ok) throw new Error("No se pudo actualizar la tarea.");
 
         await cargarTareas();
 
@@ -236,16 +231,13 @@ if (lista) {
       }
     }
 
-    /* Borrar */
     if (e.target.classList.contains("borrar")) {
       try {
         const respuesta = await fetch(`/api/actividades/${id}`, {
           method: "DELETE"
         });
 
-        if (!respuesta.ok) {
-          throw new Error("No se pudo eliminar la tarea.");
-        }
+        if (!respuesta.ok) throw new Error("No se pudo eliminar la tarea.");
 
         await cargarTareas();
 

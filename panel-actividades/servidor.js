@@ -29,9 +29,11 @@ app.get("/api/actividades", (req, res) => {
 });
 
 // Guardar una nueva actividad
-app.post("/api/actividades", (req, res) => {
-    const { titulo, prioridad, fecha } = req.body;
 
+// Guardar una nueva actividad
+app.post("/api/actividades", (req, res) => {
+    const { titulo, descripcion, prioridad, fecha } = req.body;
+console.log("Datos recibidos:", req.body);
     if (
         typeof titulo !== "string" ||
         titulo.trim().length < 3 ||
@@ -43,10 +45,11 @@ app.post("/api/actividades", (req, res) => {
     }
 
     const resultado = db.prepare(`
-        INSERT INTO actividades (titulo, prioridad, fecha)
-        VALUES (?, ?, ?)
+        INSERT INTO actividades (titulo, descripcion, prioridad, fecha)
+        VALUES (?, ?, ?, ?)
     `).run(
         titulo.trim(),
+        descripcion || null,
         prioridad || "media",
         fecha || null
     );
@@ -56,6 +59,7 @@ app.post("/api/actividades", (req, res) => {
         id: resultado.lastInsertRowid
     });
 });
+
 
 // Actualizar el estado de una actividad
 app.put("/api/actividades/:id", (req, res) => {
@@ -118,6 +122,18 @@ app.delete("/api/actividades/:id", (req, res) => {
 });
 
 // Iniciar servidor
-app.listen(3000, () => {
+const servidor = app.listen(3000, (error) => {
+    if (error) {
+        console.error("No se pudo iniciar el servidor:", error.message);
+        return;
+    }
     console.log("Servidor iniciado en http://localhost:3000");
+});
+
+servidor.on("error", (error) => {
+    if (error.code === "EADDRINUSE") {
+        console.error("El puerto 3000 ya está ocupado. Cierra el servidor anterior.");
+    } else {
+        console.error("Error del servidor:", error.message);
+    }
 });
